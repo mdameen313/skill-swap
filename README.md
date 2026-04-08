@@ -26,6 +26,8 @@ create table users (
   branch text,
   bio text,
   credibility_score integer default 0,
+  github text,
+  linkedin text,
   teach_embedding vector(768),
   learn_embedding vector(768),
   created_at timestamptz default now()
@@ -59,6 +61,23 @@ create table matches (
   created_at timestamptz default now()
 );
 
+create table messages (
+  id uuid default gen_random_uuid() primary key,
+  sender_id uuid not null references users(id) on delete cascade,
+  receiver_id uuid not null references users(id) on delete cascade,
+  content text not null,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+
+alter table messages enable row level security;
+
+create policy "Users can view their own messages" on messages
+  for select using (auth.uid() = sender_id or auth.uid() = receiver_id);
+
+create policy "Users can insert their own messages" on messages
+  for insert with check (auth.uid() = sender_id);
+
 -- Optional: pgvector similarity search function
 create or replace function match_users(query_embedding vector(768), match_user_id uuid, match_count int)
 returns table (id uuid, name text, year text, branch text, credibility_score int, similarity float)
@@ -79,6 +98,10 @@ $$;
 ```
 
 3. Enable Realtime for the `sessions` table in the Supabase dashboard.
+4. Create the chat messages table and enable realtime for it.
+
+   - In the Supabase SQL Editor, run the `messages` table SQL from `database/messages.sql`.
+   - Then enable Realtime for the `messages` table.
 
 ### 2. Configure Environment Variables
 
