@@ -1,18 +1,30 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
-import { Zap, Mail, Lock } from 'lucide-react';
+import { Zap, Mail, Lock, CheckCircle } from 'lucide-react';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showEmailConfirmation, setShowEmailConfirmation] = useState(false);
   const { signIn } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    // Check if coming from signup
+    if (location.state?.fromSignup) {
+      setShowEmailConfirmation(true);
+      // Auto-hide after 8 seconds
+      const timer = setTimeout(() => setShowEmailConfirmation(false), 8000);
+      return () => clearTimeout(timer);
+    }
+  }, [location.state]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -51,6 +63,22 @@ export default function Login() {
             <h1 className="text-2xl font-bold">Welcome back</h1>
             <p className="text-sm text-muted">Sign in to continue swapping skills</p>
           </div>
+
+          {/* Email Confirmation Notification */}
+          {showEmailConfirmation && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-sm text-emerald-300 flex items-start gap-3"
+            >
+              <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="font-medium">Verify your email</p>
+                <p className="text-xs opacity-90 mt-1">A confirmation link has been sent to your email. Please verify your account before signing in.</p>
+              </div>
+            </motion.div>
+          )}
 
           {/* Error */}
           {error && (

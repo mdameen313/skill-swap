@@ -19,6 +19,7 @@ class OnboardRequest(BaseModel):
     branch: str
     teach_skills: list[str]
     learn_skills: list[str]
+    know_skills: list[str] = []
 
 
 class SessionRequest(BaseModel):
@@ -43,3 +44,6 @@ class ProfileUpdate(BaseModel):
     year: Optional[str] = None
     branch: Optional[str] = None
     bio: Optional[str] = None
+    github: Optional[str] = None
+    linkedin: Optional[str] = None
+

@@ -110,6 +110,10 @@ async def update_profile(req: ProfileUpdate):
             update_data["branch"] = req.branch
         if req.bio is not None:
             update_data["bio"] = req.bio
+        if req.github is not None:
+            update_data["github"] = req.github
+        if req.linkedin is not None:
+            update_data["linkedin"] = req.linkedin
 
         if update_data:
             sb.table("users").update(update_data).eq("id", req.user_id).execute()

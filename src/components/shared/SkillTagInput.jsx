@@ -93,26 +93,24 @@ export default function SkillTagInput({ value = [], onChange, placeholder = 'Typ
         )}
       </AnimatePresence>
 
-      {/* Preset chips */}
-      {value.length === 0 && (
-        <div className="space-y-2">
-          <p className="text-xs text-muted font-medium">Popular skills:</p>
-          <div className="flex flex-wrap gap-2">
-            {presetSuggestions.map((skill, i) => (
-              <motion.button
-                key={skill}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: i * 0.03 }}
-                onClick={() => addSkill(skill)}
-                className="text-xs px-3 py-1.5 rounded-full bg-white/5 text-muted border border-white/10 hover:bg-white/10 hover:text-white hover:border-white/20 transition-all"
-              >
-                + {skill}
-              </motion.button>
-            ))}
-          </div>
+      {/* Preset chips - Always show for easy selection */}
+      <div className="space-y-2">
+        <p className="text-xs text-muted font-medium">Available skills:</p>
+        <div className="flex flex-wrap gap-2">
+          {presetSuggestions.map((skill, i) => (
+            <motion.button
+              key={skill}
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: i * 0.03 }}
+              onClick={() => addSkill(skill)}
+              className="text-xs px-3 py-1.5 rounded-full bg-white/5 text-muted border border-white/10 hover:bg-white/10 hover:text-white hover:border-white/20 transition-all"
+            >
+              + {skill}
+            </motion.button>
+          ))}
         </div>
-      )}
+      </div>
     </div>
   );
 }

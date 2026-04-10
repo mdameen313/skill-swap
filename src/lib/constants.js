@@ -3,25 +3,31 @@ export const SKILL_CATEGORIES = {
     label: 'Development',
     color: 'indigo',
     class: 'skill-tag-dev',
-    skills: ['JavaScript', 'Python', 'React', 'Node.js', 'TypeScript', 'Java', 'C++', 'Go', 'Rust', 'SQL', 'MongoDB', 'PostgreSQL', 'Docker', 'AWS', 'Git', 'REST APIs', 'GraphQL', 'Next.js', 'Flutter', 'Swift', 'Kotlin', 'HTML/CSS', 'Django', 'FastAPI', 'Machine Learning'],
+    skills: ['JavaScript', 'Python', 'React', 'Node.js', 'TypeScript', 'Java', 'C++', 'Go', 'Rust', 'SQL', 'MongoDB', 'PostgreSQL', 'Docker', 'Git', 'REST APIs', 'GraphQL', 'Next.js', 'Vue.js', 'Angular', 'Flutter', 'Swift', 'Kotlin', 'HTML/CSS', 'Django', 'FastAPI', 'Spring Boot', 'PHP', 'Ruby', 'C#', '.NET', 'Scala', 'Haskell', 'Clojure'],
+  },
+  cloud: {
+    label: 'Cloud & DevOps',
+    color: 'blue',
+    class: 'skill-tag-cloud',
+    skills: ['AWS', 'Azure', 'Google Cloud', 'Kubernetes', 'Docker', 'Jenkins', 'GitLab CI/CD', 'GitHub Actions', 'Terraform', 'CloudFormation', 'Ansible', 'Prometheus', 'ECS', 'Lambda', 'App Engine', 'Cloud Functions', 'EC2', 'S3', 'RDS', 'DynamoDB', 'Firestore', 'BigQuery', 'Cloud Storage', 'Cloud Run', 'Heroku'],
   },
   design: {
     label: 'Design',
     color: 'purple',
     class: 'skill-tag-design',
-    skills: ['Figma', 'UI/UX Design', 'Adobe Photoshop', 'Illustrator', 'After Effects', 'Blender', '3D Modeling', 'Motion Graphics', 'Brand Design', 'Prototyping', 'Design Systems', 'Color Theory', 'Typography'],
+    skills: ['Figma', 'UI/UX Design', 'Adobe Photoshop', 'Illustrator', 'After Effects', 'Blender', '3D Modeling', 'Motion Graphics', 'Brand Design', 'Prototyping', 'Design Systems', 'Color Theory', 'Typography', 'Wireframing', 'User Research'],
   },
   data: {
     label: 'Data & Science',
     color: 'emerald',
     class: 'skill-tag-data',
-    skills: ['Data Science', 'TensorFlow', 'PyTorch', 'Pandas', 'NumPy', 'Statistics', 'Data Visualization', 'Power BI', 'Tableau', 'R', 'Deep Learning', 'NLP', 'Computer Vision', 'Excel Advanced', 'MATLAB'],
+    skills: ['Data Science', 'TensorFlow', 'PyTorch', 'Pandas', 'NumPy', 'Statistics', 'Data Visualization', 'Power BI', 'Tableau', 'R', 'Deep Learning', 'NLP', 'Computer Vision', 'Excel Advanced', 'MATLAB', 'Scikit-learn', 'Jupyter', 'Kaggle'],
   },
   soft: {
     label: 'Soft Skills',
     color: 'amber',
     class: 'skill-tag-soft',
-    skills: ['Public Speaking', 'Leadership', 'Communication', 'Time Management', 'Critical Thinking', 'Problem Solving', 'Writing', 'Negotiation', 'Teamwork', 'Project Management', 'Resume Building', 'Interview Prep', 'Networking', 'Entrepreneurship'],
+    skills: ['Public Speaking', 'Leadership', 'Communication', 'Time Management', 'Critical Thinking', 'Problem Solving', 'Writing', 'Negotiation', 'Teamwork', 'Project Management', 'Resume Building', 'Interview Prep', 'Networking', 'Entrepreneurship', 'Presentation Skills'],
   },
 };
 
@@ -37,6 +43,7 @@ export function getSkillCategory(skillName) {
   const lower = skillName.toLowerCase();
   if (lower.includes('design') || lower.includes('figma') || lower.includes('ui') || lower.includes('ux')) return 'design';
   if (lower.includes('data') || lower.includes('ml') || lower.includes('ai') || lower.includes('learn')) return 'data';
+  if (lower.includes('cloud') || lower.includes('aws') || lower.includes('azure') || lower.includes('kubern') || lower.includes('docker') || lower.includes('devops')) return 'cloud';
   if (lower.includes('speak') || lower.includes('lead') || lower.includes('manage') || lower.includes('commun')) return 'soft';
   return 'dev';
 }

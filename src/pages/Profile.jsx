@@ -9,7 +9,7 @@ import Input from '../components/ui/Input';
 import Select from '../components/ui/Select';
 import SkillTagInput from '../components/shared/SkillTagInput';
 import { YEARS, BRANCHES, getSkillCategory } from '../lib/constants';
-import { User, Star, Award, BookOpen, GraduationCap, Edit3, X, Check, Trophy } from 'lucide-react';
+import { User, Star, Award, BookOpen, GraduationCap, Edit3, X, Check, Trophy, Code, Link as LinkIcon } from 'lucide-react';
 
 export default function Profile() {
   const { user, profile, refreshProfile } = useAuth();
@@ -23,6 +23,8 @@ export default function Profile() {
     branch: '',
     teachSkills: [],
     learnSkills: [],
+    linkedIn: '',
+    github: '',
   });
   const [leaderboardRank, setLeaderboardRank] = useState(null);
 
@@ -75,6 +77,8 @@ export default function Profile() {
       branch: profile?.branch || '',
       teachSkills: skills.teach,
       learnSkills: skills.learn,
+      linkedIn: profile?.linkedin || '',
+      github: profile?.github || '',
     });
     setEditing(true);
   }
@@ -89,6 +93,8 @@ export default function Profile() {
           name: editData.name,
           year: editData.year,
           branch: editData.branch,
+          linkedin: editData.linkedIn || null,
+          github: editData.github || null,
         })
         .eq('id', user.id);
       if (error) throw error;
@@ -162,6 +168,32 @@ export default function Profile() {
               )}
             </div>
             <p className="text-muted text-sm">{profile?.year} · {profile?.branch}</p>
+            {(profile?.linkedin || profile?.github) && (
+              <div className="flex items-center gap-3 mt-3">
+                {profile?.linkedin && (
+                  <a
+                    href={profile.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-500/10 text-blue-300 border border-blue-500/20 hover:bg-blue-500/20 transition-colors text-sm"
+                  >
+                    <LinkIcon size={14} />
+                    LinkedIn
+                  </a>
+                )}
+                {profile?.github && (
+                  <a
+                    href={profile.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-500/10 text-gray-300 border border-gray-500/20 hover:bg-gray-500/20 transition-colors text-sm"
+                  >
+                    <Code size={14} />
+                    GitHub
+                  </a>
+                )}
+              </div>
+            )}
           </div>
           <Button variant="secondary" onClick={startEdit} className="text-sm">
             <Edit3 size={16} />
@@ -283,6 +315,22 @@ export default function Profile() {
                     onChange={(skills) => setEditData({ ...editData, learnSkills: skills })}
                   />
                 </div>
+
+                <Input
+                  label="LinkedIn URL (optional)"
+                  type="url"
+                  value={editData.linkedIn}
+                  onChange={(e) => setEditData({ ...editData, linkedIn: e.target.value })}
+                  placeholder="https://linkedin.com/in/yourprofile"
+                />
+
+                <Input
+                  label="GitHub URL (optional)"
+                  type="url"
+                  value={editData.github}
+                  onChange={(e) => setEditData({ ...editData, github: e.target.value })}
+                  placeholder="https://github.com/yourprofile"
+                />
 
                 <div className="flex gap-3 pt-4">
                   <Button onClick={saveEdit} loading={saving} className="flex-1">

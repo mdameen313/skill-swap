@@ -7,10 +7,27 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
+# Dependencies
+node_modules/
+venv/
+backend/venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Build outputs
 dist
 dist-ssr
+build
 *.local
+
+# Environment Variables (CRITICAL)
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env
 
 # Editor directories and files
 .vscode/*
@@ -22,17 +39,21 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-# Dependencies
-node_modules/
-backend/venv/
-__pycache__/
-*.pyc
+*.swp
+*~
 
-# Environment Variables (CRITICAL)
-.env
-backend/.env
+# OS files
+Thumbs.db
+Desktop.ini
 
-# IDE and OS files
-.vscode/
+# Python specific
+*.egg-info/
+*.egg
+.pytest_cache/
+.coverage
+htmlcov/
 
-dist/
+# Database files
+*.db
+*.sqlite
+*.sqlite3

@@ -9,12 +9,23 @@ import SkillTagInput from '../components/shared/SkillTagInput';
 import { YEARS, BRANCHES, getSkillCategory } from '../lib/constants';
 import { api } from '../lib/api';
 import { supabase } from '../lib/supabase';
-import { User, BookOpen, GraduationCap, ArrowRight, ArrowLeft, Check } from 'lucide-react';
+import { User, BookOpen, GraduationCap, ArrowRight, ArrowLeft, Check, Award } from 'lucide-react';
 
-const steps = [
+const modes = [
+  { id: 'find', title: 'Find Skills', description: 'Discover what others can teach you', icon: GraduationCap },
+  { id: 'teach', title: 'Teach Skills', description: 'Share your expertise with others', icon: Award },
+];
+
+const findSteps = [
+  { id: 1, title: 'Tell us about yourself', icon: User },
+  { id: 2, title: 'What do you know?', icon: BookOpen },
+  { id: 3, title: 'What do you want to learn?', icon: GraduationCap },
+];
+
+const teachSteps = [
   { id: 1, title: 'Tell us about yourself', icon: User },
   { id: 2, title: 'What can you teach?', icon: BookOpen },
-  { id: 3, title: 'What do you want to learn?', icon: GraduationCap },
+  { id: 3, title: 'Share your social profiles', icon: Award },
 ];
 
 const slideVariants = {
@@ -24,12 +35,15 @@ const slideVariants = {
 };
 
 export default function Onboarding() {
+  const [mode, setMode] = useState(null);
   const [step, setStep] = useState(1);
   const [direction, setDirection] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const { user, refreshProfile } = useAuth();
+  const { user, session, refreshProfile } = useAuth();
   const navigate = useNavigate();
+
+  const steps = mode === 'teach' ? teachSteps : findSteps;
 
   const [formData, setFormData] = useState({
     name: '',
@@ -37,13 +51,20 @@ export default function Onboarding() {
     branch: '',
     teachSkills: [],
     learnSkills: [],
+    knowSkills: [],
+    linkedIn: '',
+    github: '',
   });
 
   const canProceed = () => {
     switch (step) {
       case 1: return formData.name && formData.year && formData.branch;
-      case 2: return formData.teachSkills.length > 0;
-      case 3: return formData.learnSkills.length > 0;
+      case 2: 
+        if (mode === 'teach') return formData.teachSkills.length > 0;
+        return formData.knowSkills.length > 0;
+      case 3: 
+        if (mode === 'teach') return formData.linkedIn || formData.github;
+        return formData.learnSkills.length > 0;
       default: return false;
     }
   };
@@ -76,38 +97,48 @@ export default function Onboarding() {
         year: formData.year,
         branch: formData.branch,
         credibility_score: 0,
+        linkedin: formData.linkedIn || null,
+        github: formData.github || null,
       });
       if (upsertError) throw upsertError;
 
-      // Save skills
+      // Prepare skills
       const skills = [
-        ...formData.teachSkills.map(s => ({
+        ...(formData.knowSkills?.length > 0 ? formData.knowSkills.map(s => ({
           user_id: user.id,
           skill_name: s,
           category: getSkillCategory(s),
           type: 'teach',
-        })),
-        ...formData.learnSkills.map(s => ({
+        })) : []),
+        ...(formData.teachSkills?.length > 0 ? formData.teachSkills.map(s => ({
+          user_id: user.id,
+          skill_name: s,
+          category: getSkillCategory(s),
+          type: 'teach',
+        })) : []),
+        ...(formData.learnSkills?.length > 0 ? formData.learnSkills.map(s => ({
           user_id: user.id,
           skill_name: s,
           category: getSkillCategory(s),
           type: 'learn',
-        })),
+        })) : []),
       ];
 
-      const { error: skillsError } = await supabase.from('skills').insert(skills);
-      if (skillsError) throw skillsError;
+      if (skills.length > 0) {
+        const { error: skillsError } = await supabase.from('skills').insert(skills);
+        if (skillsError) throw skillsError;
+      }
 
       // Try to trigger backend embedding generation (non-blocking)
       try {
-        const { data: { session } } = await supabase.auth.getSession();
         await api.onboard({
           user_id: user.id,
           name: formData.name,
           year: formData.year,
           branch: formData.branch,
-          teach_skills: formData.teachSkills,
-          learn_skills: formData.learnSkills,
+          know_skills: formData.knowSkills || [],
+          teach_skills: formData.teachSkills || [],
+          learn_skills: formData.learnSkills || [],
         }, session?.access_token);
       } catch (e) {
         // Backend may not be running yet, that's OK
@@ -121,6 +152,53 @@ export default function Onboarding() {
     } finally {
       setLoading(false);
     }
+  }
+
+  // Mode selection screen
+  if (!mode) {
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4 relative">
+        <div className="absolute inset-0 bg-gradient-radial" />
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-indigo-500/8 rounded-full blur-[120px]" />
+
+        <div className="w-full max-w-lg relative z-10">
+          <div className="glass-card p-8">
+            <div className="text-center mb-8">
+              <h2 className="text-2xl font-bold mb-2">What's your goal?</h2>
+              <p className="text-muted">Choose how you want to use SkillSwap</p>
+            </div>
+
+            <div className="space-y-4">
+              {modes.map((m) => {
+                const Icon = m.icon;
+                return (
+                  <motion.button
+                    key={m.id}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => {
+                      setMode(m.id);
+                      setStep(1);
+                    }}
+                    className="w-full p-6 rounded-xl border-2 border-white/10 hover:border-indigo-500/30 hover:bg-indigo-500/5 transition-all text-left"
+                  >
+                    <div className="flex items-start gap-4">
+                      <div className="w-12 h-12 rounded-lg bg-indigo-500/20 flex items-center justify-center border border-indigo-500/30 flex-shrink-0">
+                        <Icon className="w-6 h-6 text-indigo-400" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-lg">{m.title}</h3>
+                        <p className="text-sm text-muted mt-1">{m.description}</p>
+                      </div>
+                    </div>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -210,7 +288,20 @@ export default function Onboarding() {
                   </>
                 )}
 
-                {step === 2 && (
+                {step === 2 && mode === 'find' && (
+                  <div className="space-y-3">
+                    <p className="text-sm text-muted">
+                      What skills do you already know? This helps us find better matches for what you want to learn.
+                    </p>
+                    <SkillTagInput
+                      value={formData.knowSkills}
+                      onChange={(skills) => setFormData({ ...formData, knowSkills: skills })}
+                      placeholder="e.g., React, JavaScript, UI Design..."
+                    />
+                  </div>
+                )}
+
+                {step === 2 && mode === 'teach' && (
                   <div className="space-y-3">
                     <p className="text-sm text-muted">
                       Add skills you can teach others. Type and press Enter, or click suggestions.
@@ -218,12 +309,12 @@ export default function Onboarding() {
                     <SkillTagInput
                       value={formData.teachSkills}
                       onChange={(skills) => setFormData({ ...formData, teachSkills: skills })}
-                      placeholder="e.g., React, Python, UI/UX..."
+                      placeholder="e.g., React, Python, UI/UX Design..."
                     />
                   </div>
                 )}
 
-                {step === 3 && (
+                {step === 3 && mode === 'find' && (
                   <div className="space-y-3">
                     <p className="text-sm text-muted">
                       What skills do you want to learn? We'll find the best matches for you.
@@ -235,6 +326,28 @@ export default function Onboarding() {
                     />
                   </div>
                 )}
+
+                {step === 3 && mode === 'teach' && (
+                  <div className="space-y-4">
+                    <p className="text-sm text-muted">
+                      Share your social profiles so students can learn more about you and connect.
+                    </p>
+                    <Input
+                      label="LinkedIn URL"
+                      type="url"
+                      value={formData.linkedIn}
+                      onChange={(e) => setFormData({ ...formData, linkedIn: e.target.value })}
+                      placeholder="https://linkedin.com/in/yourprofile"
+                    />
+                    <Input
+                      label="GitHub URL"
+                      type="url"
+                      value={formData.github}
+                      onChange={(e) => setFormData({ ...formData, github: e.target.value })}
+                      placeholder="https://github.com/in/yourprofile"
+                    />
+                  </div>
+                )}
               </motion.div>
             </AnimatePresence>
           </div>
@@ -243,11 +356,17 @@ export default function Onboarding() {
           <div className="flex items-center justify-between mt-8 pt-4 border-t border-white/5">
             <Button
               variant="ghost"
-              onClick={goPrev}
-              className={step === 1 ? 'invisible' : ''}
+              onClick={() => {
+                if (step === 1) {
+                  setMode(null);
+                } else {
+                  goPrev();
+                }
+              }}
+              className={step === 1 ? '' : ''}
             >
               <ArrowLeft size={16} />
-              Back
+              {step === 1 ? 'Change Mode' : 'Back'}
             </Button>
             <Button
               onClick={goNext}

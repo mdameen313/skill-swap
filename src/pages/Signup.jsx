@@ -31,7 +31,7 @@ export default function Signup() {
     setLoading(true);
     try {
       await signUp(email, password);
-      navigate('/onboarding');
+      navigate('/login', { state: { fromSignup: true } });
     } catch (err) {
       setError(err.message || 'Failed to create account');
     } finally {
